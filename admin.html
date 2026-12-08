@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Katalog — Paper Browser</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    .btn-link {
+      color: var(--text);
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .btn-link:hover { border-color: var(--primary); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    button[type="submit"] {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    button[type="submit"]:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .alert {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .alert.baru { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #6ee7b7; }
+    .alert.sudah_ada { display: block; background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: #fcd34d; }
+    .alert.error { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; }
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .stats strong { color: var(--text); }
+    .jurnal-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .jurnal-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .jurnal-item:last-child { border-bottom: none; }
+    .jurnal-nama { font-weight: 600; font-size: 0.95rem; }
+    .jurnal-url {
+      font-size: 0.85rem;
+      color: #60a5fa;
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .jurnal-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Panel Admin — Input Jurnal</h1>
+      <a href="/" class="btn-link">← Kembali ke Pencarian</a>
+    </header>
+
+    <div class="card">
+      <h2>Tambah Jurnal Baru ke Katalog</h2>
+      <form id="formJurnal">
+        <div class="form-group">
+          <label for="namaJurnal">Nama Jurnal</label>
+          <input type="text" id="namaJurnal" placeholder="Contoh: Jurnal Informatika dan Rekayasa Perangkat Lunak" required />
+        </div>
+        <div class="form-group">
+          <label for="linkJurnal">Link / URL Jurnal (OJS)</label>
+          <input type="url" id="linkJurnal" placeholder="https://jurnal.contoh.ac.id/index.php/nama-jurnal" required />
+        </div>
+        <button type="submit" id="btnSimpan">Simpan Jurnal</button>
+      </form>
+      <div id="pesanStatus" class="alert"></div>
+    </div>
+
+    <div class="card">
+      <h2>Daftar Jurnal di Katalog</h2>
+      <div class="stats" id="statistikBox">Memuat data katalog...</div>
+      <ul class="jurnal-list" id="daftarJurnal"></ul>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("formJurnal");
+    const btnSimpan = document.getElementById("btnSimpan");
+    const pesanStatus = document.getElementById("pesanStatus");
+    const daftarJurnal = document.getElementById("daftarJurnal");
+    const statistikBox = document.getElementById("statistikBox");
+
+    async function muatKatalog() {
+      try {
+        const res = await fetch("/api/katalog?batas=30");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.galat || "Gagal memuat katalog");
+
+        statistikBox.innerHTML = `Total Jurnal: <strong>${data.statistik.jurnal}</strong> | Total Situs: <strong>${data.statistik.instalasi}</strong>`;
+        daftarJurnal.innerHTML = "";
+
+        if (!data.jurnal || data.jurnal.length === 0) {
+          daftarJurnal.innerHTML = "<li class='jurnal-item' style='color:#94a3b8'>Belum ada jurnal di katalog.</li>";
+          return;
+        }
+
+        data.jurnal.forEach(j => {
+          const li = document.createElement("li");
+          li.className = "jurnal-item";
+          li.innerHTML = `
+            <div class="jurnal-nama">${j.nama || "(Tanpa Nama)"}</div>
+            <a class="jurnal-url" href="${j.beranda}" target="_blank" rel="noopener">${j.beranda}</a>
+            <div class="jurnal-meta">Sumber: ${j.sumber} • Status: ${j.status}</div>
+          `;
+          daftarJurnal.appendChild(li);
+        });
+      } catch (err) {
+        statistikBox.textContent = "Gagal memuat katalog: " + err.message;
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nama = document.getElementById("namaJurnal").value.trim();
+      const url = document.getElementById("linkJurnal").value.trim();
+
+      btnSimpan.disabled = true;
+      btnSimpan.textContent = "Menyimpan...";
+      pesanStatus.className = "alert";
+      pesanStatus.textContent = "";
+
+      try {
+        const res = await fetch("/api/katalog/tambah", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Paper-Browser": "1"
+          },
+          body: JSON.stringify({ nama, url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.galat || "Terjadi kesalahan");
+
+        const item = data.hasil[0];
+        if (item.status === "baru") {
+          pesanStatus.className = "alert baru";
+          pesanStatus.textContent = `Berhasil menambahkan "${nama}" (${item.beranda}) ke katalog!`;
+          form.reset();
+          muatKatalog();
+        } else if (item.status === "sudah_ada") {
+          pesanStatus.className = "alert sudah_ada";
+          pesanStatus.textContent = `Jurnal dengan alamat ${item.beranda} sudah terdaftar sebelumnya di katalog.`;
+        } else {
+          pesanStatus.className = "alert error";
+          pesanStatus.textContent = "URL jurnal tidak valid. Pastikan alamat situs benar.";
+        }
+      } catch (err) {
+        pesanStatus.className = "alert error";
+        pesanStatus.textContent = err.message;
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan Jurnal";
+      }
+    });
+
+    muatKatalog();
+  </script>
+</body>
+</html>
