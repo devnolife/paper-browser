@@ -3,170 +3,262 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Katalog — Paper Browser</title>
+  <title>Admin Katalog Jurnal — Unismuh Makassar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --bg: #f0f6fc;
+      --surface: #ffffff;
+      --primary: #0054a6;        /* Biru Utama Unismuh */
+      --primary-dark: #003d7a;
+      --accent-sky: #0284c7;     /* Biru Langit Unismuh */
+      --gold: #facc15;           /* Aksen Emas Identitas */
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbeafe;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #10b981;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #f59e0b;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+      --err-border: #ef4444;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 24px 16px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
-    .container {
-      max-width: 760px;
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, var(--accent-sky) 100%);
+      color: #ffffff;
+      padding: 18px 24px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 84, 166, 0.2);
+    }
+    .nav-inner {
+      max-width: 840px;
       margin: 0 auto;
-    }
-    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
+      gap: 14px;
       flex-wrap: wrap;
-      gap: 12px;
     }
-    header h1 { margin: 0; font-size: 1.4rem; }
-    .btn-link {
-      color: var(--text);
+    .brand-group { display: flex; flex-direction: column; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.18rem;
+      letter-spacing: -0.01em;
+    }
+    .badge-admin {
+      background: var(--gold);
+      color: #0f172a;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .campus-sub {
+      font-size: 0.82rem;
+      color: #e0f2fe;
+      margin-top: 2px;
+    }
+    .btn-back {
+      color: #ffffff;
       text-decoration: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
     }
-    .btn-link:hover { border-color: var(--primary); }
+    .btn-back:hover { background: rgba(255, 255, 255, 0.25); }
+    .container {
+      max-width: 840px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 84, 166, 0.05);
+    }
+    .card-header {
       margin-bottom: 20px;
+      border-bottom: 1.5px solid #eff6ff;
+      padding-bottom: 12px;
     }
-    .card h2 {
-      margin-top: 0;
-      margin-bottom: 16px;
-      font-size: 1.1rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+      font-weight: 700;
     }
-    .form-group { margin-bottom: 16px; }
+    .card-header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .form-group { margin-bottom: 18px; }
     label {
       display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       margin-bottom: 6px;
-      color: #e2e8f0;
+      color: #1e293b;
     }
     input[type="text"], input[type="url"] {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
       color: var(--text);
       font-size: 0.95rem;
+      transition: 0.2s;
     }
     input:focus {
       outline: none;
+      background: #ffffff;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 84, 166, 0.14);
     }
     button[type="submit"] {
       background: var(--primary);
-      color: white;
+      color: #ffffff;
       border: none;
-      padding: 11px 20px;
-      border-radius: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       width: 100%;
+      transition: 0.2s;
     }
-    button[type="submit"]:hover { background: var(--primary-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button[type="submit"]:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
     .alert {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 8px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
       font-size: 0.9rem;
       display: none;
     }
-    .alert.baru { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #6ee7b7; }
-    .alert.sudah_ada { display: block; background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: #fcd34d; }
-    .alert.error { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; }
-    .stats {
+    .alert.baru { display: block; background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+    .alert.sudah_ada { display: block; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+    .alert.error { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+    .stats-bar {
       display: flex;
-      gap: 16px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-      color: var(--muted);
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
-    .stats strong { color: var(--text); }
+    .stat-pill {
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
     .jurnal-list {
       list-style: none;
       padding: 0;
       margin: 0;
     }
     .jurnal-item {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      transition: 0.15s;
     }
-    .jurnal-item:last-child { border-bottom: none; }
-    .jurnal-nama { font-weight: 600; font-size: 0.95rem; }
+    .jurnal-item:hover {
+      border-color: #93c5fd;
+      background: #ffffff;
+    }
+    .jurnal-nama { font-weight: 700; font-size: 0.96rem; color: var(--text); }
     .jurnal-url {
+      display: inline-block;
+      margin-top: 2px;
       font-size: 0.85rem;
-      color: #60a5fa;
+      color: var(--accent-sky);
       word-break: break-all;
       text-decoration: none;
     }
+    .jurnal-url:hover { text-decoration: underline; }
     .jurnal-meta {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 4px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 16px 0 32px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Panel Admin — Input Jurnal</h1>
-      <a href="/" class="btn-link">← Kembali ke Pencarian</a>
-    </header>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <div class="brand">Portal Pencarian Jurnal <span class="badge-admin">ADMIN</span></div>
+        <div class="campus-sub">Universitas Muhammadiyah Makassar</div>
+      </div>
+      <a href="/" class="btn-back">← Halaman Pencarian</a>
+    </div>
+  </nav>
 
+  <div class="container">
     <div class="card">
-      <h2>Tambah Jurnal Baru ke Katalog</h2>
+      <div class="card-header">
+        <h2>Input Katalog Jurnal Baru</h2>
+        <p>Tambahkan nama jurnal dan tautan situs OJS (mis. journal.unismuh.ac.id) ke dalam indeks pencarian.</p>
+      </div>
       <form id="formJurnal">
         <div class="form-group">
           <label for="namaJurnal">Nama Jurnal</label>
-          <input type="text" id="namaJurnal" placeholder="Contoh: Jurnal Informatika dan Rekayasa Perangkat Lunak" required />
+          <input type="text" id="namaJurnal" placeholder="Contoh: Jurnal Informatika & Rekayasa Perangkat Lunak Unismuh" required />
         </div>
         <div class="form-group">
-          <label for="linkJurnal">Link / URL Jurnal (OJS)</label>
-          <input type="url" id="linkJurnal" placeholder="https://jurnal.contoh.ac.id/index.php/nama-jurnal" required />
+          <label for="linkJurnal">Tautan / URL Jurnal (OJS)</label>
+          <input type="url" id="linkJurnal" placeholder="https://journal.unismuh.ac.id/index.php/nama-jurnal" required />
         </div>
-        <button type="submit" id="btnSimpan">Simpan Jurnal</button>
+        <button type="submit" id="btnSimpan">+ Simpan Jurnal ke Katalog</button>
       </form>
       <div id="pesanStatus" class="alert"></div>
     </div>
 
     <div class="card">
-      <h2>Daftar Jurnal di Katalog</h2>
-      <div class="stats" id="statistikBox">Memuat data katalog...</div>
+      <div class="card-header">
+        <h2>Daftar Jurnal Terdaftar</h2>
+        <p>Katalog situs jurnal yang aktif digunakan sebagai sumber pencarian.</p>
+      </div>
+      <div class="stats-bar" id="statistikBox">Memuat data katalog...</div>
       <ul class="jurnal-list" id="daftarJurnal"></ul>
     </div>
   </div>
+
+  <footer>
+    Sistem Pencarian Jurnal Akademik — Universitas Muhammadiyah Makassar
+  </footer>
 
   <script>
     const form = document.getElementById("formJurnal");
@@ -181,11 +273,14 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.galat || "Gagal memuat katalog");
 
-        statistikBox.innerHTML = `Total Jurnal: <strong>${data.statistik.jurnal}</strong> | Total Situs: <strong>${data.statistik.instalasi}</strong>`;
+        statistikBox.innerHTML = `
+          <div class="stat-pill">Total Jurnal: ${data.statistik.jurnal}</div>
+          <div class="stat-pill">Total Situs OJS: ${data.statistik.instalasi}</div>
+        `;
         daftarJurnal.innerHTML = "";
 
         if (!data.jurnal || data.jurnal.length === 0) {
-          daftarJurnal.innerHTML = "<li class='jurnal-item' style='color:#94a3b8'>Belum ada jurnal di katalog.</li>";
+          daftarJurnal.innerHTML = "<li class='jurnal-item' style='color:#64748b'>Belum ada jurnal yang ditambahkan.</li>";
           return;
         }
 
@@ -193,7 +288,7 @@
           const li = document.createElement("li");
           li.className = "jurnal-item";
           li.innerHTML = `
-            <div class="jurnal-nama">${j.nama || "(Tanpa Nama)"}</div>
+            <div class="jurnal-nama">${j.nama || "(Nama Jurnal Belum Diisi)"}</div>
             <a class="jurnal-url" href="${j.beranda}" target="_blank" rel="noopener">${j.beranda}</a>
             <div class="jurnal-meta">Sumber: ${j.sumber} • Status: ${j.status}</div>
           `;
@@ -210,7 +305,7 @@
       const url = document.getElementById("linkJurnal").value.trim();
 
       btnSimpan.disabled = true;
-      btnSimpan.textContent = "Menyimpan...";
+      btnSimpan.textContent = "Menyimpan data...";
       pesanStatus.className = "alert";
       pesanStatus.textContent = "";
 
@@ -234,17 +329,17 @@
           muatKatalog();
         } else if (item.status === "sudah_ada") {
           pesanStatus.className = "alert sudah_ada";
-          pesanStatus.textContent = `Jurnal dengan alamat ${item.beranda} sudah terdaftar sebelumnya di katalog.`;
+          pesanStatus.textContent = `Jurnal dengan tautan ${item.beranda} sudah terdaftar sebelumnya di katalog.`;
         } else {
           pesanStatus.className = "alert error";
-          pesanStatus.textContent = "URL jurnal tidak valid. Pastikan alamat situs benar.";
+          pesanStatus.textContent = "URL jurnal tidak valid. Periksa kembali tautan yang dimasukkan.";
         }
       } catch (err) {
         pesanStatus.className = "alert error";
         pesanStatus.textContent = err.message;
       } finally {
         btnSimpan.disabled = false;
-        btnSimpan.textContent = "Simpan Jurnal";
+        btnSimpan.textContent = "+ Simpan Jurnal ke Katalog";
       }
     });
 
