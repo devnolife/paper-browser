@@ -20,14 +20,12 @@ from jurnal.pencarian import MESIN
 from jurnal.terkait import InputTidakValid, cari_terkait
 
 HALAMAN_UTAMA = Path(__file__).resolve().parent / "web" / "index.html"
+HALAMAN_ADMIN = Path(__file__).resolve().parent / "web" / "admin.html"
 LOKAL = ("127.0.0.1", "localhost")
 MAKS_ISI = 512 * 1024  # byte isi permintaan POST
 MAKS_URL_TAMBAH = 500
-# Profil browser persisten hanya bisa dipakai satu Chromium sekaligus, jadi pencarian dijalankan bergantian.
 _kunci_pencarian = threading.Lock()
-_kunci_impor = threading.Lock()  # impor DOAJ tidak perlu menunggu pencarian, tapi tidak boleh berjalan dua kali
-# Pesan kemajuan terakhir dari pencarian/impor yang sedang berjalan; dibaca halaman lewat /api/status, mis. supaya
-# pengguna tahu ada jendela verifikasi Brave yang menunggu tombol "Verify" ditekan.
+_kunci_impor = threading.Lock()
 _kunci_kemajuan = threading.Lock()
 _kemajuan = {"aktif": False, "impor": False, "pesan": ""}
 
@@ -49,12 +47,10 @@ def _angka(nilai: str | None, bawaan: int, minimum: int, maksimum: int) -> int:
 
 class Penangan(BaseHTTPRequestHandler):
     def log_message(self, format, *args) -> None:
-        if not self.path.startswith("/api/status"):  # dipanggil halaman tiap detik selama pencarian
+        if not self.path.startswith("/api/status"):
             super().log_message(format, *args)
 
     def _lokal(self) -> bool:
-        """Hanya layani akses lokal, supaya situs lain tidak bisa memakai server ini lewat DNS rebinding atau
-        permintaan lintas situs dari tab lain."""
         asal = self.headers.get("Origin")
         if self.headers.get("Host", "").rsplit(":", 1)[0] not in LOKAL or (asal and urlparse(asal).hostname not in LOKAL):
             self._kirim_json(403, {"galat": "Hanya untuk akses lokal."})
@@ -68,6 +64,8 @@ class Penangan(BaseHTTPRequestHandler):
         p = {kunci: nilai[0] for kunci, nilai in parse_qs(alamat.query).items()}
         if alamat.path == "/":
             self._kirim(200, HALAMAN_UTAMA.read_bytes(), "text/html; charset=utf-8")
+        elif alamat.path == "/admin":
+            self._kirim(200, HALAMAN_ADMIN.read_bytes(), "text/html; charset=utf-8")
         elif alamat.path == "/api/cari":
             self._cari(p)
         elif alamat.path == "/api/status":
@@ -79,8 +77,6 @@ class Penangan(BaseHTTPRequestHandler):
             self._kirim_json(404, {"galat": "Halaman tidak ditemukan."})
 
     def do_POST(self) -> None:
-        # Halaman situs lain tidak bisa mengirim JSON dengan header khusus tanpa izin CORS (yang tidak pernah
-        # diberikan server ini), jadi kedua syarat ini mencegah perubahan katalog dari luar halaman ini.
         if not self._lokal():
             return
         jenis = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
@@ -93,7 +89,7 @@ class Penangan(BaseHTTPRequestHandler):
             panjang = -1
         if not 0 <= panjang <= MAKS_ISI:
             if 0 < panjang <= 8 * MAKS_ISI:
-                self.rfile.read(panjang)  # dibaca dulu supaya klien menerima jawaban 413, bukan koneksi terputus
+                self.rfile.read(panjang)
             self.close_connection = True
             self._kirim_json(413, {"galat": "Isi permintaan terlalu besar."})
             return
@@ -124,8 +120,15 @@ class Penangan(BaseHTTPRequestHandler):
 
     def _katalog_tambah(self, data: dict) -> None:
         teks, urls = data.get("teks"), data.get("urls")
-        if isinstance(teks, str):
+        url_tunggal = data.get("url")
+        nama = data.get("nama")
+        nama_bersih = nama.strip()[:300] if isinstance(nama, str) and nama.strip() else None
+
+        if isinstance(url_tunggal, str) and url_tunggal.strip():
+            urls = [url_tunggal.strip()]
+        elif isinstance(teks, str):
             urls = [b.strip() for b in teks.splitlines() if b.strip() and not b.lstrip().startswith("#")]
+
         if not isinstance(urls, list) or not urls or not all(isinstance(u, str) for u in urls):
             self._kirim_json(400, {"galat": "Isi minimal satu URL jurnal."})
             return
@@ -135,7 +138,7 @@ class Penangan(BaseHTTPRequestHandler):
         hasil = []
         with Katalog() as k:
             for url in urls:
-                beranda, baru = k.tambah(url[:1000], sumber="manual")
+                beranda, baru = k.tambah(url[:1000], nama_bersih if len(urls) == 1 else None, sumber="manual")
                 hasil.append({"url": url, "beranda": beranda, "status": "tidak_valid" if not beranda else "baru" if baru else "sudah_ada"})
             statistik = k.statistik()
         self._kirim_json(200, {"hasil": hasil, "statistik": statistik})
@@ -205,7 +208,7 @@ class Penangan(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(isi)
-        except ConnectionError:  # tab ditutup atau dimuat ulang sebelum pencarian selesai
+        except ConnectionError:
             pass
 
 
