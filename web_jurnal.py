@@ -62,9 +62,12 @@ class Penangan(BaseHTTPRequestHandler):
             return
         alamat = urlparse(self.path)
         p = {kunci: nilai[0] for kunci, nilai in parse_qs(alamat.query).items()}
-        if alamat.path == "/":
+        if alamat.path in ("/", "/index.html"):
             self._kirim(200, HALAMAN_UTAMA.read_bytes(), "text/html; charset=utf-8")
-        elif alamat.path == "/admin":
+        elif alamat.path in ("/admin", "/admin.html"):
+            if not HALAMAN_ADMIN.is_file():
+                self._kirim_json(404, {"galat": "Berkas web/admin.html belum ditemukan."})
+                return
             self._kirim(200, HALAMAN_ADMIN.read_bytes(), "text/html; charset=utf-8")
         elif alamat.path == "/api/cari":
             self._cari(p)
